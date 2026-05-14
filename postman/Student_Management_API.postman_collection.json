@@ -1,0 +1,497 @@
+{
+    "info": {
+        "name": "Student Management API",
+        "description": "CRUD operations for student data with pagination, marks management, and input validation.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000/api"
+        }
+    ],
+    "item": [
+        {
+            "name": "Students",
+            "item": [
+                {
+                    "name": "Create Student",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/students",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"date_of_birth\": \"2000-05-15\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 - Student Created",
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": 1,\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"date_of_birth\": \"2000-05-15\",\n  \"enrollment_date\": \"2024-01-15\"\n}"
+                        },
+                        {
+                            "name": "400 - Validation Error (Missing Fields)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"first_name\", \"message\": \"First name is required\" },\n    { \"field\": \"last_name\", \"message\": \"Last name is required\" },\n    { \"field\": \"email\", \"message\": \"Email is required\" }\n  ]\n}"
+                        },
+                        {
+                            "name": "400 - Validation Error (Invalid Email)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"email\", \"message\": \"Email format is invalid\" }\n  ]\n}"
+                        },
+                        {
+                            "name": "409 - Duplicate Email",
+                            "status": "Conflict",
+                            "code": 409,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Email is already in use\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get All Students (Paginated)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/students?page=1&limit=10"
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Paginated Student List",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"data\": [\n    {\n      \"id\": 3,\n      \"first_name\": \"Alice\",\n      \"last_name\": \"Johnson\",\n      \"email\": \"alice.johnson@example.com\",\n      \"date_of_birth\": \"1999-08-22\",\n      \"enrollment_date\": \"2024-01-20\"\n    },\n    {\n      \"id\": 2,\n      \"first_name\": \"Jane\",\n      \"last_name\": \"Smith\",\n      \"email\": \"jane.smith@example.com\",\n      \"date_of_birth\": \"1998-03-10\",\n      \"enrollment_date\": \"2024-01-18\"\n    },\n    {\n      \"id\": 1,\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"email\": \"john.doe@example.com\",\n      \"date_of_birth\": \"2000-05-15\",\n      \"enrollment_date\": \"2024-01-15\"\n    }\n  ],\n  \"pagination\": {\n    \"total\": 3,\n    \"page\": 1,\n    \"totalPages\": 1,\n    \"limit\": 10\n  }\n}"
+                        },
+                        {
+                            "name": "200 - Empty Page (Beyond Total)",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"data\": [],\n  \"pagination\": {\n    \"total\": 3,\n    \"page\": 5,\n    \"totalPages\": 1,\n    \"limit\": 10\n  }\n}"
+                        },
+                        {
+                            "name": "400 - Invalid Pagination Params",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"page\", \"message\": \"Page must be a positive integer\" }\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get Student by ID (with Marks)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/students/1"
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Student with Marks",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": 1,\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"date_of_birth\": \"2000-05-15\",\n  \"enrollment_date\": \"2024-01-15\",\n  \"marks\": [\n    { \"id\": 1, \"student_id\": 1, \"subject\": \"Mathematics\", \"marks\": 85 },\n    { \"id\": 2, \"student_id\": 1, \"subject\": \"Physics\", \"marks\": 92 },\n    { \"id\": 3, \"student_id\": 1, \"subject\": \"English\", \"marks\": 78 }\n  ]\n}"
+                        },
+                        {
+                            "name": "200 - Student with No Marks",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": 2,\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Smith\",\n  \"email\": \"jane.smith@example.com\",\n  \"date_of_birth\": \"1998-03-10\",\n  \"enrollment_date\": \"2024-01-18\",\n  \"marks\": []\n}"
+                        },
+                        {
+                            "name": "404 - Student Not Found",
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Student not found\"\n}"
+                        },
+                        {
+                            "name": "400 - Invalid ID Format",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"id\", \"message\": \"ID must be a positive integer\" }\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Update Student",
+                    "request": {
+                        "method": "PUT",
+                        "url": "{{baseUrl}}/students/1",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"first_name\": \"Jonathan\",\n  \"last_name\": \"Doe\",\n  \"email\": \"jonathan.doe@example.com\",\n  \"date_of_birth\": \"2000-05-15\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Student Updated",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": 1,\n  \"first_name\": \"Jonathan\",\n  \"last_name\": \"Doe\",\n  \"email\": \"jonathan.doe@example.com\",\n  \"date_of_birth\": \"2000-05-15\",\n  \"enrollment_date\": \"2024-01-15\"\n}"
+                        },
+                        {
+                            "name": "404 - Student Not Found",
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Student not found\"\n}"
+                        },
+                        {
+                            "name": "409 - Email Conflict",
+                            "status": "Conflict",
+                            "code": 409,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Email is already in use\"\n}"
+                        },
+                        {
+                            "name": "400 - Validation Error",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"first_name\", \"message\": \"First name is required\" },\n    { \"field\": \"email\", \"message\": \"Email format is invalid\" }\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete Student",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/students/1"
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Student Deleted",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"Student deleted successfully\"\n}"
+                        },
+                        {
+                            "name": "404 - Student Not Found",
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Student not found\"\n}"
+                        },
+                        {
+                            "name": "400 - Invalid ID Format",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"id\", \"message\": \"ID must be a positive integer\" }\n  ]\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Marks",
+            "item": [
+                {
+                    "name": "Add Mark to Student",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/students/1/marks",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Mathematics\",\n  \"marks\": 85\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 - Mark Created",
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": 1,\n  \"student_id\": 1,\n  \"subject\": \"Mathematics\",\n  \"marks\": 85\n}"
+                        },
+                        {
+                            "name": "404 - Student Not Found",
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Student not found\"\n}"
+                        },
+                        {
+                            "name": "409 - Duplicate Subject for Student",
+                            "status": "Conflict",
+                            "code": 409,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Marks record already exists for this student and subject\"\n}"
+                        },
+                        {
+                            "name": "400 - Validation Error",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"subject\", \"message\": \"Subject is required\" },\n    { \"field\": \"marks\", \"message\": \"Marks must be an integer\" }\n  ]\n}"
+                        },
+                        {
+                            "name": "400 - Marks Out of Range",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"marks\", \"message\": \"Marks must be between 0 and 100\" }\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Update Mark",
+                    "request": {
+                        "method": "PUT",
+                        "url": "{{baseUrl}}/marks/1",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Mathematics\",\n  \"marks\": 92\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Mark Updated",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": 1,\n  \"student_id\": 1,\n  \"subject\": \"Mathematics\",\n  \"marks\": 92\n}"
+                        },
+                        {
+                            "name": "404 - Mark Not Found",
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Mark not found\"\n}"
+                        },
+                        {
+                            "name": "409 - Duplicate Subject Conflict",
+                            "status": "Conflict",
+                            "code": 409,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Marks record already exists for this student and subject\"\n}"
+                        },
+                        {
+                            "name": "400 - Validation Error",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"marks\", \"message\": \"Marks must be between 0 and 100\" }\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete Mark",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/marks/1"
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Mark Deleted",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"Mark deleted successfully\"\n}"
+                        },
+                        {
+                            "name": "404 - Mark Not Found",
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Mark not found\"\n}"
+                        },
+                        {
+                            "name": "400 - Invalid ID Format",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"error\": \"Validation failed\",\n  \"details\": [\n    { \"field\": \"id\", \"message\": \"ID must be a positive integer\" }\n  ]\n}"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
